@@ -78,8 +78,13 @@ do cache local.
 
 ## Deploy
 
-Hospedagem estática HTTPS (Cloudflare Pages, Firebase Hosting, Vercel ou Netlify). Configurações geradas
-por `npm run hosting:config`. Passo a passo em [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+**GitHub Pages com publicação automática:** a cada `git push` no branch principal, o workflow
+`.github/workflows/deploy-github-pages.yml` testa, gera o build e publica em
+`https://<usuario>.github.io/<repositorio>/`. Configure uma única vez *Settings → Pages → Source: GitHub
+Actions*. Para conferir localmente: `npm run build:github-pages && npm run serve:github-pages`.
+
+Também há configurações para Cloudflare Pages, Firebase Hosting, Vercel e Netlify (`npm run
+hosting:config`). Passo a passo em [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Funcionamento offline e cache
 

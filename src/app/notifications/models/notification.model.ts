@@ -3,7 +3,13 @@ export const REMINDER_BODY =
   'Reserve alguns minutos do seu dia para a Palavra de Deus. O Evangelho de hoje está esperando por você.';
 /** Tag única: o sistema substitui (em vez de empilhar) lembretes repetidos. */
 export const REMINDER_TAG = 'evangelho-diario-lembrete';
+/** Rota do Evangelho do dia no app (Router). */
 export const REMINDER_URL = '/hoje';
+/**
+ * URL usada nas notificações, RELATIVA ao escopo do Service Worker — funciona
+ * tanto na raiz do domínio quanto em subcaminho (ex.: GitHub Pages /repositorio/).
+ */
+export const REMINDER_NOTIFICATION_URL = 'hoje';
 
 export type NotificationPermissionState = NotificationPermission | 'unsupported';
 
@@ -24,17 +30,17 @@ export interface ReminderTime {
  * Dados anexados à notificação. `onActionClick` é interpretado pelo Angular
  * Service Worker (ngsw) para abrir/focar o app na rota indicada ao clicar.
  */
-export function reminderNotificationOptions(icon = '/icons/icon-192x192.png'): NotificationOptions {
+export function reminderNotificationOptions(icon = 'icons/icon-192x192.png'): NotificationOptions {
   return {
     body: REMINDER_BODY,
     icon,
-    badge: '/icons/badge-96x96.png',
+    badge: 'icons/badge-96x96.png',
     tag: REMINDER_TAG,
     lang: 'pt-BR',
     data: {
-      url: REMINDER_URL,
+      url: REMINDER_NOTIFICATION_URL,
       onActionClick: {
-        default: { operation: 'navigateLastFocusedOrOpen', url: REMINDER_URL },
+        default: { operation: 'navigateLastFocusedOrOpen', url: REMINDER_NOTIFICATION_URL },
       },
     },
   };

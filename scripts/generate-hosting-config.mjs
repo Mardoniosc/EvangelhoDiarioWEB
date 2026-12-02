@@ -48,7 +48,7 @@ writeFileSync(
           })),
           { source: '**/*-*.@(js|css)', headers: [{ key: 'Cache-Control', value: immutable }] },
           {
-            source: '/fonts/**',
+            source: '/media/**',
             headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
           },
         ],

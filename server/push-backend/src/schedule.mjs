@@ -80,13 +80,13 @@ export function reminderPayload() {
     notification: {
       title: 'Está na hora de ler o Evangelho! 🙏',
       body: 'Reserve alguns minutos do seu dia para a Palavra de Deus. O Evangelho de hoje está esperando por você.',
-      icon: '/icons/icon-192x192.png',
-      badge: '/icons/badge-96x96.png',
+      icon: 'icons/icon-192x192.png', // relativo ao escopo do Service Worker
+      badge: 'icons/badge-96x96.png',
       tag: 'evangelho-diario-lembrete',
       lang: 'pt-BR',
       data: {
-        url: '/hoje',
-        onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: '/hoje' } },
+        url: 'hoje',
+        onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: 'hoje' } },
       },
     },
   });

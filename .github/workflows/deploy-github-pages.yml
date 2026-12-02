@@ -1,0 +1,82 @@
+# Publica o Evangelho Diário no GitHub Pages a cada push no branch principal.
+# Pré-requisito (uma única vez): Settings → Pages → Build and deployment →
+# Source: "GitHub Actions".
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Uma publicação por vez; a mais recente prevalece.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Testar e gerar o build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes unitários
+        run: npm test
+        env:
+          TZ: America/Sao_Paulo
+
+      - name: Definir o caminho base
+        id: base
+        run: |
+          REPO="${{ github.event.repository.name }}"
+          if [[ "$REPO" == *.github.io ]]; then
+            echo "href=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "href=/$REPO/" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build de produção
+        run: npm run build -- --base-href "${{ steps.base.outputs.href }}"
+        env:
+          # Valores PÚBLICOS opcionais (Settings → Secrets and variables → Actions → Variables).
+          ED_GOSPEL_API_URL: ${{ vars.ED_GOSPEL_API_URL }}
+          ED_PUSH_API_URL: ${{ vars.ED_PUSH_API_URL }}
+          ED_VAPID_PUBLIC_KEY: ${{ vars.ED_VAPID_PUBLIC_KEY }}
+
+      - name: Preparar para o GitHub Pages
+        run: node scripts/prepare-github-pages.mjs --base-href "${{ steps.base.outputs.href }}"
+        env:
+          ED_GOSPEL_API_URL: ${{ vars.ED_GOSPEL_API_URL }}
+          ED_PUSH_API_URL: ${{ vars.ED_PUSH_API_URL }}
+
+      - name: Enviar artefato
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/evangelho-diario/browser
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

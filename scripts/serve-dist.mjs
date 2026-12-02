@@ -1,6 +1,8 @@
 // Servidor estático mínimo para validar o build de produção localmente
 // (Service Worker, modo offline, CSP e fallback de rotas SPA).
-// Uso: node scripts/serve-dist.mjs [--port 4300]
+// Uso: node scripts/serve-dist.mjs [--port 4300] [--github-pages /repositorio/]
+//   --github-pages simula o GitHub Pages: app em subcaminho, sem cabeçalhos
+//   HTTP próprios e rotas desconhecidas respondidas com 404.html (status 404).
 // Não é usado em produção — veja docs/DEPLOYMENT.md.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -17,6 +19,11 @@ const securityHeaders = JSON.parse(
 );
 // HSTS não se aplica a http://localhost.
 delete securityHeaders['Strict-Transport-Security'];
+const ghIndex = process.argv.indexOf('--github-pages');
+const ghBase = ghIndex > -1 ? process.argv[ghIndex + 1] : null;
+if (ghBase) {
+  for (const key of Object.keys(securityHeaders)) delete securityHeaders[key];
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -58,14 +65,29 @@ async function tryFile(path) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
-  const requested = normalize(join(dist, decodeURIComponent(url.pathname)));
+  let pathname = decodeURIComponent(url.pathname);
+  let status = 200;
+  if (ghBase) {
+    if (!pathname.startsWith(ghBase)) {
+      res.writeHead(404).end('Not found');
+      return;
+    }
+    pathname = '/' + pathname.slice(ghBase.length);
+  }
+  const requested = normalize(join(dist, pathname));
   if (!requested.startsWith(dist)) {
     res.writeHead(403).end();
     return;
   }
   let file = await tryFile(requested);
+  if (!file && pathname.endsWith('/')) file = await tryFile(join(requested, 'index.html'));
+  if (!file && ghBase) {
+    // Comportamento do GitHub Pages: qualquer caminho inexistente recebe o 404.html.
+    file = await tryFile(join(dist, '404.html'));
+    status = 404;
+  }
   // Rotas da SPA (sem extensão) caem no index.html.
-  if (!file && !extname(url.pathname)) file = join(dist, 'index.html');
+  if (!file && !extname(pathname)) file = join(dist, 'index.html');
   if (!file) {
     res.writeHead(404, securityHeaders).end('Not found');
     return;
@@ -90,8 +112,8 @@ createServer(async (req, res) => {
       headers['Content-Encoding'] = 'gzip';
     }
   }
-  res.writeHead(200, headers);
+  res.writeHead(status, headers);
   res.end(body);
 }).listen(port, () => {
-  console.log(`Evangelho Diário (produção) em http://localhost:${port}`);
+  console.log(`Evangelho Diário (produção) em http://localhost:${port}${ghBase ?? '/'}`);
 });

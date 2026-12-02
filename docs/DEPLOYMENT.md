@@ -21,7 +21,43 @@ origem de `ED_PUSH_API_URL` ao `connect-src` da CSP.
 Regras de cache aplicadas: `index.html`, `sw.js`, `ngsw-worker.js`, `ngsw.json` e o manifest com
 `no-cache` (atualizações chegam rápido); arquivos com hash podem ter cache longo.
 
-## Opções avaliadas
+## GitHub Pages (publicação automática a cada `git push`)
+
+O workflow [`.github/workflows/deploy-github-pages.yml`](../.github/workflows/deploy-github-pages.yml)
+roda a cada push nos branches `main` ou `master` (e manualmente em **Actions → Run workflow**):
+
+1. `npm ci` e testes unitários (`TZ=America/Sao_Paulo`);
+2. build de produção com `--base-href /<nome-do-repositório>/` (ou `/` se o repositório for
+   `<usuario>.github.io`);
+3. `scripts/prepare-github-pages.mjs`, que:
+   - insere a CSP como `<meta http-equiv>` (o Pages não aceita cabeçalhos HTTP próprios);
+   - cria `404.html` para as rotas da SPA (ex.: `/<repo>/historico`) e `.nojekyll`;
+   - regenera o `ngsw.json`, porque o hash do `index.html` mudou;
+4. publicação com `actions/upload-pages-artifact` e `actions/deploy-pages`.
+
+**Configuração única no GitHub:** *Settings → Pages → Build and deployment → Source:*
+**GitHub Actions**. O endereço fica `https://<usuario>.github.io/<repositorio>/`.
+
+Variáveis públicas opcionais (Modo B, outra fonte de leituras): *Settings → Secrets and variables →
+Actions → Variables* → `ED_GOSPEL_API_URL`, `ED_PUSH_API_URL`, `ED_VAPID_PUBLIC_KEY`.
+
+Testar localmente exatamente o que será publicado:
+
+```bash
+npm run build:github-pages    # build com base /evangelho-diario/ + preparação
+npm run serve:github-pages    # http://localhost:4301/evangelho-diario/ (simula o Pages: sem cabeçalhos, 404.html)
+```
+
+Limitações do GitHub Pages em relação às outras opções: sem cabeçalhos HTTP próprios (CSP só via
+`<meta>`, que ignora `frame-ancestors`; sem `X-Frame-Options`/`Permissions-Policy`), rotas profundas
+respondem com status 404 no primeiro acesso sem Service Worker (o conteúdo é exibido normalmente) e
+cache controlado pelo GitHub (~10 min). Para remover essas limitações, use um domínio próprio com
+Cloudflare na frente ou uma das hospedagens abaixo.
+
+O app funciona em qualquer subcaminho: fontes são empacotadas pelo build (`media/`), o manifest usa
+URLs relativas (`./hoje`, `./`) e as notificações usam URLs relativas ao escopo do Service Worker.
+
+## Outras opções avaliadas
 
 | Hospedagem | Prós | Observações | Comando |
 | --- | --- | --- | --- |

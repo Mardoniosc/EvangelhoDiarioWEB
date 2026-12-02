@@ -25,9 +25,12 @@ export class ServiceWorkerNotificationHandler {
 
     this.swPush.notificationClicks.subscribe(({ notification }) => {
       const data = notification.data as { url?: unknown } | undefined;
-      const url =
-        typeof data?.url === 'string' && data.url.startsWith('/') ? data.url : REMINDER_URL;
-      void this.router.navigateByUrl(url);
+      // A URL da notificação é relativa ao escopo do SW ("hoje"); o Router usa "/hoje".
+      const raw = typeof data?.url === 'string' ? data.url : '';
+      const route = /^\.?\/?[a-z0-9/-]+$/i.test(raw)
+        ? `/${raw.replace(/^\.?\//, '')}`
+        : REMINDER_URL;
+      void this.router.navigateByUrl(route);
     });
 
     navigator.serviceWorker?.addEventListener('message', (event: MessageEvent) => {

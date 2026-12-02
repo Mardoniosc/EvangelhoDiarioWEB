@@ -3,6 +3,7 @@ import { isIos, isStandalone } from '../../pwa/services/platform';
 import {
   NotificationPermissionState,
   NotificationSupport,
+  REMINDER_NOTIFICATION_URL,
   REMINDER_TITLE,
   reminderNotificationOptions,
 } from '../models/notification.model';
@@ -68,7 +69,7 @@ export class NotificationService {
       const notification = new Notification(REMINDER_TITLE, options);
       notification.onclick = () => {
         window.focus();
-        window.location.assign('/hoje');
+        window.location.assign(new URL(REMINDER_NOTIFICATION_URL, document.baseURI).href);
       };
       return true;
     } catch (error) {

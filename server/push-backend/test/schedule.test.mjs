@@ -75,7 +75,7 @@ test('valida o corpo de registro', () => {
 test('payload no formato do Angular Service Worker', () => {
   const payload = JSON.parse(reminderPayload());
   assert.equal(payload.notification.title, 'Está na hora de ler o Evangelho! 🙏');
-  assert.equal(payload.notification.data.onActionClick.default.url, '/hoje');
+  assert.equal(payload.notification.data.onActionClick.default.url, 'hoje');
 });
 
 test('armazenamento evita duplicidade por endpoint e reinicia envio ao mudar horário', async () => {

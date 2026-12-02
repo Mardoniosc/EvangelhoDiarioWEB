@@ -27,26 +27,6 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "*-latin-wght-*.woff2",
-                "input": "node_modules/@fontsource-variable/inter/files",
-                "output": "fonts"
-              },
-              {
-                "glob": "*-latin-wght-*.woff2",
-                "input": "node_modules/@fontsource-variable/lora/files",
-                "output": "fonts"
-              },
-              {
-                "glob": "*-latin-wght-*.woff2",
-                "input": "node_modules/@fontsource-variable/cormorant-garamond/files",
-                "output": "fonts"
-              },
-              {
-                "glob": "*-latin-wght-*.woff2",
-                "input": "node_modules/@fontsource-variable/playfair-display/files",
-                "output": "fonts"
               }
             ],
             "styles": [

@@ -5,6 +5,7 @@
     "start": "ng serve",
     "build": "node scripts/build.mjs",
     "build:dev": "ng build --configuration development",
+    "build:github-pages": "node scripts/build.mjs --base-href /evangelho-diario/ && node scripts/prepare-github-pages.mjs --base-href /evangelho-diario/",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
@@ -13,7 +14,8 @@
     "serve:dist": "node scripts/serve-dist.mjs --port 4300",
     "icons": "node scripts/generate-icons.mjs",
     "hosting:config": "node scripts/generate-hosting-config.mjs",
-    "push-backend:test": "npm --prefix server/push-backend test"
+    "push-backend:test": "npm --prefix server/push-backend test",
+    "serve:github-pages": "node scripts/serve-dist.mjs --port 4301 --github-pages /evangelho-diario/"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

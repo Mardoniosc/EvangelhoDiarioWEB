@@ -41,8 +41,8 @@ test.describe('PWA', () => {
       name: 'Evangelho Diário',
       short_name: 'Evangelho',
       display: 'standalone',
-      start_url: '/hoje',
-      scope: '/',
+      start_url: './hoje',
+      scope: './',
       lang: 'pt-BR',
     });
     expect(manifest.theme_color).toMatch(/^#/);
@@ -147,8 +147,8 @@ test.describe('PWA', () => {
           body: 'Reserve alguns minutos do seu dia para a Palavra de Deus. O Evangelho de hoje está esperando por você.',
           tag: 'evangelho-diario-lembrete',
           data: {
-            url: '/hoje',
-            onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: '/hoje' } },
+            url: 'hoje',
+            onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: 'hoje' } },
           },
         },
       }),

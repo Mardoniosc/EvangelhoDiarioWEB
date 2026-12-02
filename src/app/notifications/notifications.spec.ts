@@ -50,7 +50,7 @@ describe('Notificações', () => {
       );
       expect(payload.notification.tag).toBe(REMINDER_TAG);
       expect(payload.notification.data).toMatchObject({
-        onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: '/hoje' } },
+        onActionClick: { default: { operation: 'navigateLastFocusedOrOpen', url: 'hoje' } },
       });
     });
 
