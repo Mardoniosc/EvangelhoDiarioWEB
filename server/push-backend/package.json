@@ -1,0 +1,18 @@
+{
+  "name": "evangelho-diario-push-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend opcional de Web Push (lembretes diários) do Evangelho Diário.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/server.mjs",
+    "vapid": "web-push generate-vapid-keys",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

@@ -1,0 +1,171 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/* Tema escuro controlado por data-theme no <html> (definido pelo ThemeService). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Identidade visual — Evangelho Diário
+ * Bege/branco + azul-marinho + dourado discreto + verde suave para concluído.
+ * Tokens semânticos (variáveis CSS) mudam com o tema; o Tailwind os expõe
+ * como utilitários: bg-surface, text-ink, text-muted, border-line etc.
+ */
+:root {
+  --bg: #f7f3ec;
+  --bg-accent: #efe7da;
+  --surface: #fffdf9;
+  --surface-2: #f3ede3;
+  --ink: #1b2540;
+  --ink-soft: #3a4562;
+  --muted: #646b7d;
+  --line: #e4dccd;
+  --navy: #1c2b4f;
+  --navy-contrast: #ffffff;
+  --gold: #8a6420;
+  --gold-soft: #e9d9b4;
+  --success: #3d7a55;
+  --success-soft: #e1efe5;
+  --danger: #a33b3b;
+  --danger-soft: #f6e3e1;
+  --focus: #2e5fb8;
+  --shadow: 0 1px 2px rgb(27 37 64 / 0.05), 0 8px 24px -12px rgb(27 37 64 / 0.14);
+}
+
+[data-theme='dark'] {
+  --bg: #0f1626;
+  --bg-accent: #141d31;
+  --surface: #172036;
+  --surface-2: #1d2843;
+  --ink: #eef0f6;
+  --ink-soft: #cdd3e1;
+  --muted: #9ea7bc;
+  --line: #2a3654;
+  --navy: #d9c48f;
+  --navy-contrast: #14192a;
+  --gold: #d9b871;
+  --gold-soft: #3a3322;
+  --success: #7cc39a;
+  --success-soft: #1d3a2b;
+  --danger: #ef9a9a;
+  --danger-soft: #3d2225;
+  --focus: #9dbcff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-accent: var(--bg-accent);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-navy: var(--navy);
+  --color-navy-contrast: var(--navy-contrast);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --shadow-soft: var(--shadow);
+}
+
+@theme {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Lora Variable', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cormorant Garamond Variable', 'Lora Variable', Georgia, serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    font-variant-numeric: lining-nums;
+  }
+
+  .font-display {
+    font-variant-numeric: lining-nums;
+  }
+}
+
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-surface shadow-soft;
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[0.95rem] font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-navy text-navy-contrast hover:opacity-90;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+
+@utility btn-success {
+  @apply btn bg-success-soft text-success hover:opacity-90;
+}
+
+@utility btn-ghost {
+  @apply btn text-ink-soft hover:bg-surface-2;
+}
+
+@utility icon-btn {
+  @apply inline-flex size-12 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface-2 disabled:opacity-40;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.14em] text-gold uppercase;
+}
+
+@utility section-title {
+  @apply font-display text-2xl font-semibold text-ink;
+}
+
+@utility field-label {
+  @apply text-sm font-medium text-ink;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1 text-xs font-medium text-ink-soft;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

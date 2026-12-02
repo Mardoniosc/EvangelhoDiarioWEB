@@ -1,0 +1,189 @@
+<header class="mb-6">
+  <p class="eyebrow">Do seu jeito</p>
+  <h1 class="mt-1 font-display text-[2.2rem] leading-tight font-semibold text-ink">
+    Configurações
+  </h1>
+</header>
+
+<div class="flex flex-col gap-6">
+  <app-reminder-settings />
+
+  <form [formGroup]="form" class="flex flex-col gap-6" (submit)="$event.preventDefault()">
+    <!-- Aparência -->
+    <fieldset class="card p-5 sm:p-6">
+      <legend class="sr-only">Aparência</legend>
+      <h2 class="font-display text-xl font-semibold text-ink" aria-hidden="true">Aparência</h2>
+      <div class="mt-4 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tema">
+        @for (theme of themes; track theme.value) {
+          <label
+            class="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border text-sm font-medium transition-colors has-[:checked]:border-gold has-[:checked]:bg-gold-soft/40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--focus)]"
+            [class.border-line]="form.controls.preferredTheme.value !== theme.value"
+          >
+            <input
+              type="radio"
+              class="sr-only"
+              formControlName="preferredTheme"
+              [value]="theme.value"
+              [attr.data-testid]="'theme-' + theme.value"
+            />
+            <app-icon [name]="theme.icon" />
+            {{ theme.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Leitura -->
+    <fieldset class="card p-5 sm:p-6">
+      <legend class="sr-only">Leitura</legend>
+      <h2 class="font-display text-xl font-semibold text-ink" aria-hidden="true">Leitura</h2>
+      <label class="mt-4 flex flex-col gap-2">
+        <span class="field-label flex justify-between">
+          Tamanho da fonte
+          <span class="text-muted tabular-nums">{{ form.controls.fontSize.value }} px</span>
+        </span>
+        <input
+          type="range"
+          [min]="fontMin"
+          [max]="fontMax"
+          step="1"
+          formControlName="fontSize"
+          class="accent-[var(--gold)]"
+          data-testid="font-size-range"
+        />
+      </label>
+      <p
+        class="mt-3 rounded-2xl bg-surface-2 p-4 font-serif text-ink"
+        [style.font-size.px]="form.controls.fontSize.value"
+      >
+        “Felizes os olhos que veem o que vós vedes!”
+      </p>
+      <div class="mt-4">
+        <span class="field-label" id="spacing-label">Espaçamento do texto</span>
+        <div class="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="spacing-label">
+          @for (spacing of spacings; track spacing.value) {
+            <label
+              class="flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-line text-sm font-medium has-[:checked]:border-gold has-[:checked]:bg-gold-soft/40 has-[:focus-visible]:outline has-[:focus-visible]:outline-2"
+            >
+              <input
+                type="radio"
+                class="sr-only"
+                formControlName="lineSpacing"
+                [value]="spacing.value"
+              />
+              {{ spacing.label }}
+            </label>
+          }
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="field-label">Tradução</span>
+        <p class="mt-1 text-sm text-ink-soft">{{ gospel.translation }}</p>
+        <p class="text-xs text-muted">
+          Por enquanto há uma única tradução disponível na fonte das leituras.
+        </p>
+      </div>
+    </fieldset>
+
+    <!-- Compartilhamento -->
+    <fieldset class="card p-5 sm:p-6">
+      <legend class="sr-only">Compartilhamento</legend>
+      <h2 class="font-display text-xl font-semibold text-ink" aria-hidden="true">
+        Compartilhamento
+      </h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span class="field-label">Modelo visual padrão</span>
+          <select
+            formControlName="preferredImageTemplate"
+            class="min-h-12 rounded-xl border border-line bg-surface px-3 text-ink"
+          >
+            @for (t of templates; track t.id) {
+              <option [value]="t.id">{{ t.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="field-label">Formato padrão</span>
+          <select
+            formControlName="preferredImageFormat"
+            class="min-h-12 rounded-xl border border-line bg-surface px-3 text-ink"
+          >
+            @for (f of formats; track f.id) {
+              <option [value]="f.id">{{ f.label }} — {{ f.description }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="field-label">Tipo de arquivo</span>
+          <select
+            formControlName="imageExportType"
+            class="min-h-12 rounded-xl border border-line bg-surface px-3 text-ink"
+          >
+            <option value="image/png">PNG (máxima nitidez)</option>
+            <option value="image/jpeg">JPEG (arquivo menor)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="field-label">Qualidade da imagem (JPEG)</span>
+          <select
+            formControlName="imageQuality"
+            class="min-h-12 rounded-xl border border-line bg-surface px-3 text-ink"
+          >
+            <option value="high">Alta</option>
+            <option value="medium">Média</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+  </form>
+
+  <!-- Aplicativo -->
+  <section class="card p-5 sm:p-6" aria-labelledby="app-title">
+    <h2 id="app-title" class="font-display text-xl font-semibold text-ink">Aplicativo</h2>
+    <div class="mt-4">
+      <app-install-card [dismissible]="false" />
+    </div>
+    <ul class="mt-4 divide-y divide-line rounded-2xl border border-line">
+      <li>
+        <a
+          routerLink="/configuracoes/sobre"
+          class="flex min-h-14 items-center gap-3 px-4 hover:bg-surface-2"
+        >
+          <app-icon name="info" class="text-gold" />
+          <span class="flex-1">Sobre, fonte das leituras e funcionamento offline</span>
+          <app-icon name="chevron-right" class="text-muted" [size]="18" />
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/configuracoes/privacidade"
+          class="flex min-h-14 items-center gap-3 px-4 hover:bg-surface-2"
+        >
+          <app-icon name="shield" class="text-gold" />
+          <span class="flex-1">Política de privacidade</span>
+          <app-icon name="chevron-right" class="text-muted" [size]="18" />
+        </a>
+      </li>
+      <li>
+        <a
+          routerLink="/configuracoes/termos"
+          class="flex min-h-14 items-center gap-3 px-4 hover:bg-surface-2"
+        >
+          <app-icon name="file" class="text-gold" /> <span class="flex-1">Termos de uso</span>
+          <app-icon name="chevron-right" class="text-muted" [size]="18" />
+        </a>
+      </li>
+    </ul>
+    <dl class="mt-4 grid gap-1 text-sm">
+      <div class="flex justify-between gap-4">
+        <dt class="text-muted">Versão</dt>
+        <dd class="text-ink" data-testid="app-version">{{ version }}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-muted">Fonte das leituras</dt>
+        <dd class="text-right text-ink">{{ gospel.sourceName }}</dd>
+      </div>
+    </dl>
+  </section>
+</div>

@@ -1,0 +1,182 @@
+<header class="mb-5 flex items-start justify-between gap-3">
+  <div class="min-w-0">
+    @if (isToday()) {
+      <p class="text-sm font-medium text-muted">{{ greeting() }}! Que bom ter você aqui.</p>
+    } @else {
+      <a
+        routerLink="/hoje"
+        class="inline-flex items-center gap-1 text-sm font-medium text-gold hover:underline"
+      >
+        <app-icon name="arrow-left" [size]="16" /> Voltar para hoje
+      </a>
+    }
+    <h1
+      class="mt-1 font-display text-[2rem] leading-tight font-semibold text-ink sm:text-[2.4rem]"
+      data-testid="reading-date"
+    >
+      {{ dateLabel() }}
+    </h1>
+  </div>
+  <nav class="flex shrink-0 items-center" aria-label="Navegar entre os dias">
+    <a
+      class="icon-btn"
+      [routerLink]="linkFor(previousDate())"
+      aria-label="Leitura do dia anterior"
+      data-testid="previous-day"
+    >
+      <app-icon name="chevron-left" />
+    </a>
+    @if (nextDate(); as next) {
+      <a
+        class="icon-btn"
+        [routerLink]="linkFor(next)"
+        aria-label="Leitura do dia seguinte"
+        data-testid="next-day"
+      >
+        <app-icon name="chevron-right" />
+      </a>
+    } @else {
+      <span class="icon-btn opacity-30" aria-hidden="true"><app-icon name="chevron-right" /></span>
+    }
+  </nav>
+</header>
+
+<div class="mb-5 flex flex-wrap items-center gap-2">
+  <span class="chip" data-testid="celebration">
+    <app-liturgical-color-dot [color]="color()" />
+    {{ gospel()?.celebration ?? liturgical().celebration }}
+  </span>
+  <span class="chip">{{ seasonLabel() }}</span>
+  @if (isRead()) {
+    <span class="chip border-success/30 bg-success-soft text-success" data-testid="read-badge">
+      <app-icon name="check" [size]="14" /> Lida{{ readAt() ? ' às ' + readAt() : '' }}
+    </span>
+  }
+</div>
+
+@if (result.isLoading() && !gospel()) {
+  <div class="card animate-pulse p-6 sm:p-8" aria-busy="true" aria-label="Carregando leitura">
+    <div class="mb-4 h-3 w-32 rounded bg-surface-2"></div>
+    <div class="mb-6 h-8 w-48 rounded bg-surface-2"></div>
+    @for (line of [1, 2, 3, 4, 5, 6]; track line) {
+      <div class="mb-3 h-4 rounded bg-surface-2" [style.width.%]="100 - line * 6"></div>
+    }
+  </div>
+} @else if (gospel(); as g) {
+  <article class="card overflow-hidden" aria-labelledby="gospel-reference">
+    <div
+      class="border-b border-line bg-gradient-to-br from-gold-soft/50 to-transparent px-6 pt-6 pb-5 sm:px-8"
+    >
+      <p class="eyebrow">Evangelho do Dia</p>
+      <h2
+        id="gospel-reference"
+        class="mt-1 font-display text-3xl font-semibold text-navy"
+        data-testid="gospel-reference"
+      >
+        {{ g.biblicalReference }}
+      </h2>
+      <p class="mt-1 text-sm text-muted italic">{{ g.title }}</p>
+    </div>
+
+    <div class="px-6 py-6 sm:px-8">
+      <app-gospel-text [verses]="verses()" [fontSize]="fontSize()" [lineHeight]="lineHeight()" />
+      <p class="mt-5 font-serif text-ink-soft italic" [style.font-size.px]="fontSize() - 1">
+        — Palavra da Salvação.
+      </p>
+    </div>
+
+    @if (g.alternatives.length > 0) {
+      <div class="border-t border-line px-6 py-4 sm:px-8">
+        <p class="mb-2 text-sm text-muted">
+          A liturgia deste dia oferece outra opção de Evangelho:
+        </p>
+        @for (alt of g.alternatives; track $index) {
+          <button
+            type="button"
+            class="btn-ghost min-h-10 px-3 text-sm"
+            [attr.aria-expanded]="showAlternative() === $index"
+            (click)="toggleAlternative($index)"
+          >
+            {{ alt.biblicalReference }}
+            <app-icon [name]="showAlternative() === $index ? 'minus' : 'plus'" [size]="16" />
+          </button>
+          @if (showAlternative() === $index) {
+            <div class="mt-3 rounded-2xl bg-surface-2 p-5">
+              <p class="mb-3 text-sm text-muted italic">{{ alt.title }}</p>
+              <app-gospel-text
+                [verses]="alternativeVerses(alt)"
+                [fontSize]="fontSize()"
+                [lineHeight]="lineHeight()"
+              />
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <footer
+      class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-6 py-4 text-xs text-muted sm:px-8"
+    >
+      <span>Tradução: {{ g.translation }}</span>
+      <app-font-size-control />
+    </footer>
+  </article>
+
+  <div
+    class="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 mt-5 grid grid-cols-2 gap-2 rounded-full border border-line bg-surface/90 p-1.5 shadow-soft backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none"
+  >
+    <a
+      class="btn-ghost px-3 text-sm sm:text-[0.95rem]"
+      [routerLink]="['/compartilhar', g.readingDate]"
+      data-testid="share-button"
+    >
+      <app-icon name="share" [size]="20" /> Compartilhar
+    </a>
+    <button
+      type="button"
+      class="px-3 text-sm whitespace-nowrap sm:text-[0.95rem]"
+      [class]="isRead() ? 'btn-success' : 'btn-primary'"
+      (click)="toggleRead()"
+      [disabled]="busy()"
+      [attr.aria-pressed]="isRead()"
+      data-testid="mark-read"
+    >
+      <app-icon [name]="isRead() ? 'check-circle' : 'check'" [size]="20" />
+      {{ isRead() ? 'Lida' : 'Marcar como lido' }}
+      @if (isRead()) {
+        <span class="sr-only"> — toque para desmarcar</span>
+      }
+    </button>
+  </div>
+
+  @if (fromCache()) {
+    <p class="mt-4 text-center text-xs text-muted">
+      Leitura armazenada neste aparelho — disponível offline.
+    </p>
+  }
+} @else if (unavailable(); as u) {
+  <section class="card p-6 text-center sm:p-8" role="alert" data-testid="gospel-unavailable">
+    <span
+      class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-surface-2 text-gold"
+    >
+      <app-icon [name]="u.reason === 'offline' ? 'wifi-off' : 'info'" [size]="26" />
+    </span>
+    <h2 class="font-display text-2xl font-semibold text-ink">
+      {{ isToday() ? 'Não foi possível carregar o Evangelho de hoje' : 'Leitura indisponível' }}
+    </h2>
+    <p class="mx-auto mt-2 max-w-md text-ink-soft">{{ u.message }}</p>
+    <p class="mx-auto mt-4 max-w-md text-sm text-muted">
+      Pelo calendário litúrgico (calculado neste aparelho), {{ longDate() }} é:
+      <strong class="text-ink">{{ liturgical().celebration }}</strong> —
+      {{ liturgical().seasonLabel }}.
+    </p>
+    <button
+      type="button"
+      class="btn-primary mt-6"
+      (click)="retry()"
+      [disabled]="result.isLoading()"
+    >
+      <app-icon name="refresh" [size]="18" /> Tentar novamente
+    </button>
+  </section>
+}

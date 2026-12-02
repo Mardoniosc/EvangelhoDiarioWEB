@@ -1,0 +1,12 @@
+# Gerado por scripts/generate-hosting-config.mjs — não edite à mão.
+[build]
+  command = "npm run build"
+  publish = "dist/evangelho-diario/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
