@@ -13,7 +13,7 @@
 1. **API Liturgia Diária (Dancrf/liturgia-diaria)** — documentada (`docs/v2/README.md` do repositório), JSON
    com `data`, `liturgia`, `cor` e `leituras.evangelho[]` (referência, título, texto integral), consulta por
    data (`?dia=&mes=&ano=`) e por período (`?periodo=1..7`, a partir de hoje). CORS liberado (`*`).
-   Segue o calendário da CNBB (validado em 27 datas: Advento, Natal, Epifania e Ascensão transferidas para
+   Segue o calendário da CNBB (27 datas consultadas na fonte: Advento, Natal, Epifania e Ascensão transferidas para
    domingo, Pedro e Paulo, Assunção e Todos os Santos transferidos, Corpus Christi na quinta etc.).
    Datas sem leitura publicada retornam **HTTP 404**. **Não há licença declarada** no repositório.
 2. **Vatican News (Palavra do Dia)** — página HTML, sem API/JSON. Exigiria *scraping*: **descartado**.
@@ -29,7 +29,8 @@ Nenhum *endpoint* foi inventado e nenhum *scraping* foi implementado.
 - O texto do Lecionário e a tradução bíblica usada na liturgia no Brasil são de titularidade da **CNBB /
   Edições CNBB**. A API Liturgia Diária apenas os disponibiliza; **ela não concede licença** sobre o
   conteúdo.
-- O aplicativo **não embute** nenhum texto bíblico no código: busca em tempo de execução, armazena apenas no
+- O aplicativo **não embute leituras** no código (há só duas citações curtas na interface: Sl 119(118),105 no
+  menu lateral e Lc 10,23 na amostra de fonte): busca em tempo de execução, armazena apenas no
   aparelho do usuário (cache offline), reproduz o texto sem alterações e identifica fonte e tradução.
 - **Uso pessoal/devocional e não comercial** é o cenário em que este modelo é comumente praticado, mas **isso
   não equivale a autorização**. Para **publicação ampla ou qualquer uso comercial**, obtenha autorização
@@ -80,7 +81,10 @@ litúrgico calculado localmente, identificado como tal.
 Epifania (domingo entre 2 e 8/1), Batismo do Senhor, Cinzas, Semana Santa, Tríduo, Pentecostes, semanas do
 Tempo Comum (antes e depois de Pentecostes), ciclos dominical (A/B/C) e ferial (I/II), cores e as principais
 solenidades e festas com as transferências usadas no Brasil. Memórias de santos **não** são calculadas — o
-nome da celebração da fonte é sempre preferido. Os testes conferem o cálculo com a fonte em 27 datas.
+nome da celebração da fonte é sempre preferido. Os testes cobrem 27 datas:
+26 foram consultadas na fonte e 13/12/2026 segue a regra do calendário. O nome calculado difere do da fonte
+no Natal e em São José. A transferência da Imaculada Conceição em domingo do Advento não foi conferida com o
+calendário do Brasil.
 
 ## Base bíblica completa (biblia-db)
 

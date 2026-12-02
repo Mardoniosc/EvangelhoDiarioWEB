@@ -61,7 +61,7 @@ E2E_LIVE=1 npx playwright test e2e/live-source.spec.ts   # confere a fonte real 
 
 Os E2E rodam contra o **build de produção**, com Service Worker real e a API simulada com dados de
 teste (marcados “[TESTE]”), cobrindo: abrir o app, consultar o Evangelho, navegar entre dias, marcar e
-desmarcar leitura, histórico e sequência, gerar imagens em todos os modelos/formatos, baixar PNG e validar
+desmarcar leitura, histórico e sequência, gerar imagens em todos os modelos nos três formatos fixos, baixar PNG e validar
 dimensões, Web Share API, aviso de trecho longo, tema e fonte, lembrete (permissão, 07:00, troca de
 horário), manifest e ícones, funcionamento offline e reabertura offline, push recebido pelo Service Worker
 e CSP sem violações.
@@ -80,7 +80,7 @@ do cache local.
 
 **GitHub Pages com publicação automática:** a cada `git push` no branch principal, o workflow
 `.github/workflows/deploy-github-pages.yml` testa, gera o build e publica em
-`https://<usuario>.github.io/<repositorio>/`. Configure uma única vez *Settings → Pages → Source: GitHub
+<https://evangelho.servicosmsc.com.br>. Configure uma única vez *Settings → Pages → Source: GitHub
 Actions*. Para conferir localmente: `npm run build:github-pages && npm run serve:github-pages`.
 
 Também há configurações para Cloudflare Pages, Firebase Hosting, Vercel e Netlify (`npm run
@@ -97,7 +97,7 @@ network first como reserva; leituras: IndexedDB. Detalhes em [docs/PWA.md](docs/
 
 As leituras vêm da **API Liturgia Diária** (projeto aberto), que segue o calendário litúrgico da CNBB. Os
 textos pertencem aos seus detentores (Lecionário/tradução da **CNBB**) e **a API não concede licença sobre
-eles**. O app não embute textos bíblicos: busca, guarda no aparelho e reproduz sem alterações, identificando
+eles**. O app não embute leituras (só duas citações curtas na interface): busca, guarda no aparelho e reproduz sem alterações, identificando
 a fonte. **Antes de divulgar amplamente ou de qualquer uso comercial, obtenha autorização da CNBB ou troque
 a fonte** (a arquitetura permite isso sem mexer nas telas). A base `biblia-db` (Matos Soares) foi avaliada,
 mas **não foi incluída**: não tem licença e a tradução só deve entrar em domínio público em 2028.

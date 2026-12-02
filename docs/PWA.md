@@ -22,7 +22,7 @@ abrir offline se a conexão caísse logo após o primeiro acesso (problema encon
 | Recurso | Estratégia |
 | --- | --- |
 | App shell (`index.html`, JS, CSS, manifest, theme-init) | **Cache first** — `prefetch`, atualizado por versão (hash) |
-| Fontes locais (`/fonts/*.woff2`) | Cache first — `prefetch` (necessárias offline e no Canvas) |
+| Fontes locais (`/media/*.woff2`) | Cache first — `prefetch` (necessárias offline e no Canvas) |
 | Ícones essenciais | Cache first — `prefetch` |
 | Demais imagens/arquivos estáticos | Cache first — `lazy`, atualização controlada (`updateMode: prefetch`) |
 | API de leituras | **Network first** (`freshness`, timeout 10 s, máx. 30 dias) como reserva |

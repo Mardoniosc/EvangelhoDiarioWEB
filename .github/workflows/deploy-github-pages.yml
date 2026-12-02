@@ -1,6 +1,7 @@
-# Publica o Evangelho Diário no GitHub Pages a cada push no branch principal.
+# Publica o Evangelho Diário em https://evangelho.servicosmsc.com.br a cada push
+# no branch principal (GitHub Pages com domínio próprio).
 # Pré-requisito (uma única vez): Settings → Pages → Build and deployment →
-# Source: "GitHub Actions".
+# Source: "GitHub Actions", e Custom domain: evangelho.servicosmsc.com.br.
 name: Publicar no GitHub Pages
 
 on:
@@ -17,6 +18,10 @@ permissions:
 concurrency:
   group: github-pages
   cancel-in-progress: false
+
+env:
+  # Domínio próprio: o app fica na raiz. Sem domínio próprio, use /nome-do-repositorio/.
+  BASE_HREF: /
 
 jobs:
   build:
@@ -40,18 +45,8 @@ jobs:
         env:
           TZ: America/Sao_Paulo
 
-      - name: Definir o caminho base
-        id: base
-        run: |
-          REPO="${{ github.event.repository.name }}"
-          if [[ "$REPO" == *.github.io ]]; then
-            echo "href=/" >> "$GITHUB_OUTPUT"
-          else
-            echo "href=/$REPO/" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Build de produção
-        run: npm run build -- --base-href "${{ steps.base.outputs.href }}"
+        run: npm run build -- --base-href "$BASE_HREF"
         env:
           # Valores PÚBLICOS opcionais (Settings → Secrets and variables → Actions → Variables).
           ED_GOSPEL_API_URL: ${{ vars.ED_GOSPEL_API_URL }}
@@ -59,7 +54,7 @@ jobs:
           ED_VAPID_PUBLIC_KEY: ${{ vars.ED_VAPID_PUBLIC_KEY }}
 
       - name: Preparar para o GitHub Pages
-        run: node scripts/prepare-github-pages.mjs --base-href "${{ steps.base.outputs.href }}"
+        run: node scripts/prepare-github-pages.mjs --base-href "$BASE_HREF"
         env:
           ED_GOSPEL_API_URL: ${{ vars.ED_GOSPEL_API_URL }}
           ED_PUSH_API_URL: ${{ vars.ED_PUSH_API_URL }}

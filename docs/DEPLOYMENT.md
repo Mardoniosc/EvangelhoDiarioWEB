@@ -27,16 +27,19 @@ O workflow [`.github/workflows/deploy-github-pages.yml`](../.github/workflows/de
 roda a cada push nos branches `main` ou `master` (e manualmente em **Actions → Run workflow**):
 
 1. `npm ci` e testes unitários (`TZ=America/Sao_Paulo`);
-2. build de produção com `--base-href /<nome-do-repositório>/` (ou `/` se o repositório for
-   `<usuario>.github.io`);
+2. build de produção com `--base-href /` (domínio próprio: o app fica na raiz);
 3. `scripts/prepare-github-pages.mjs`, que:
    - insere a CSP como `<meta http-equiv>` (o Pages não aceita cabeçalhos HTTP próprios);
-   - cria `404.html` para as rotas da SPA (ex.: `/<repo>/historico`) e `.nojekyll`;
+   - cria `404.html` para as rotas da SPA (ex.: `/historico`) e `.nojekyll`;
    - regenera o `ngsw.json`, porque o hash do `index.html` mudou;
 4. publicação com `actions/upload-pages-artifact` e `actions/deploy-pages`.
 
 **Configuração única no GitHub:** *Settings → Pages → Build and deployment → Source:*
-**GitHub Actions**. O endereço fica `https://<usuario>.github.io/<repositorio>/`.
+**GitHub Actions**; em *Custom domain*, `evangelho.servicosmsc.com.br`; depois que o certificado for emitido,
+marque *Enforce HTTPS* (o Service Worker e as notificações exigem HTTPS). No DNS, `evangelho` é um
+`CNAME` para `mardoniosc.github.io`. Endereço: <https://evangelho.servicosmsc.com.br>.
+
+Para publicar sem domínio próprio, troque `BASE_HREF` no workflow para `/<nome-do-repositorio>/`.
 
 Variáveis públicas opcionais (Modo B, outra fonte de leituras): *Settings → Secrets and variables →
 Actions → Variables* → `ED_GOSPEL_API_URL`, `ED_PUSH_API_URL`, `ED_VAPID_PUBLIC_KEY`.
@@ -44,8 +47,8 @@ Actions → Variables* → `ED_GOSPEL_API_URL`, `ED_PUSH_API_URL`, `ED_VAPID_PUB
 Testar localmente exatamente o que será publicado:
 
 ```bash
-npm run build:github-pages    # build com base /evangelho-diario/ + preparação
-npm run serve:github-pages    # http://localhost:4301/evangelho-diario/ (simula o Pages: sem cabeçalhos, 404.html)
+npm run build:github-pages    # build com base / + preparação
+npm run serve:github-pages    # http://localhost:4301/ (simula o Pages: sem cabeçalhos, 404.html)
 ```
 
 Limitações do GitHub Pages em relação às outras opções: sem cabeçalhos HTTP próprios (CSP só via
